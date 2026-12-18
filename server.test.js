@@ -56,7 +56,8 @@ test('MCP stdio + ZenTao 11.7',async t=>{
       case '/bug-view-10.json':return send({bug:{id:10,steps:'<img src="/file-read-1.png">'}})
       case '/my-task-assignedTo-id_desc-0-20-1.json':return send({tasks:[{id:7,project:'21',module:'23',name:'任务'}],pager:{recTotal:1}})
       case '/my-bug-assignedTo-id_desc-0-5-2.json':return send({bugs:{8:{id:8,product:'16',branch:'11',module:'24',title:'Bug'}}})
-      case '/task-view-7.json':return send({project:{name:'迭代'},modulePath:[{id:'22',name:'示例模块'},{id:'23',name:'子模块'}],task:{id:'7',project:'21',module:'23',desc:'内容'}})
+      case '/story-view-30.json':return send({product:{name:'产品'},branches:{2:'分支'},story:{id:30,branch:2,planTitle:{1:'计划'},spec:'需求',verify:'<img src="/file-read-2.png">'}})
+      case '/task-view-7.json':return send({project:{name:'迭代'},modulePath:[{id:'22',name:'示例模块'},{id:'23',name:'子模块'}],task:{id:'7',story:'30',project:'21',module:'23',desc:'内容'}})
       case '/bug-view-8.json':return send({branches:{11:'APP'},modulePath:[{id:'24',name:'系统设置'}],bug:{id:8,product:'16',branch:'11',module:'24',steps:'复现'}})
       default:res.writeHead(403);res.end()
     }
@@ -68,7 +69,7 @@ test('MCP stdio + ZenTao 11.7',async t=>{
   await client.connect(new StdioClientTransport({command:process.execPath,args:['server.js'],env:{ZENTAO_URL:url,ZENTAO_ACCOUNT:'demo',ZENTAO_PASSWORD:'sample'}}))
   t.after(()=>client.close())
   const tools=(await client.listTools()).tools
-  assert.deepEqual(tools.map(t=>t.name).sort(),['finish_task','get_bug','get_my_bugs','get_my_tasks','get_task','resolve_bug'])
+  assert.deepEqual(tools.map(t=>t.name).sort(),['finish_task','get_bug','get_my_bugs','get_my_tasks','get_story','get_task','resolve_bug'])
   for (const tool of tools) assert.equal(tool.annotations.readOnlyHint,tool.name.startsWith('get_'))
   async function call(name,args={}){
     const r=await client.callTool({name,arguments:args})
@@ -77,6 +78,14 @@ test('MCP stdio + ZenTao 11.7',async t=>{
   }
   assert.equal((await call('get_my_tasks')).items[0].name,'任务')
   assert.equal((await call('get_task',{id:7})).desc,'内容')
+  const story=await call('get_story',{id:30})
+  assert.equal(story.productName,'产品')
+  assert.deepEqual(story.planTitles,['计划'])
+  assert.equal(story.images[0].field,'verify')
+  const linked=await call('get_task',{id:7})
+  assert.equal(linked.storyDetail.spec,'需求')
+  assert.equal(linked.images[0].field,'storyDetail.verify')
+  assert.equal((await call('get_task',{id:7,includeStory:false})).storyDetail,undefined)
   expired=true
   assert.equal((await call('get_my_bugs',{page:2,pageSize:5})).items[0].id,8)
   assert.equal((await call('get_bug',{id:8})).steps,'复现')

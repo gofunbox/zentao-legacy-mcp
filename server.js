@@ -38,9 +38,13 @@ for (const [kind,title] of [['task','任务'],['bug','Bug']]) {
     pageSize:z.number().int().min(1).max(100).default(20)
   },async args=>[{type:'text',text:JSON.stringify(await client.list(kind,args))}])
   register('get_'+kind,'按 ID 读取禅道'+title+'详情、所属模块、项目或分支和原文链接，自动返回正文图片',{
-    id:z.number().int().positive().max(2147483647)
-  },({id})=>detailContent(client,kind,id))
+    id:z.number().int().positive().max(2147483647),
+    ...(kind==='task'?{includeStory:z.boolean().default(true).describe('附带最新关联需求详情')}: {})
+  },({id,includeStory})=>detailContent(client,kind,id,includeStory))
 }
+register('get_story','读取禅道需求、验收标准、关联任务及正文图片',{
+  id:z.number().int().positive().max(2147483647)
+},({id})=>detailContent(client,'story',id))
 const action=createActions(client)
 const common={
   id:z.number().int().positive().max(2147483647),

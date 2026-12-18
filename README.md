@@ -2,7 +2,7 @@
 
 通过 MCP 在 AI 客户端里查看禅道任务、分析 Bug 截图、登记工时和提交解决结果。面向 **禅道 11.7**，使用旧版 PATH_INFO JSON 接口，通过 stdio 在本机运行。无需在禅道服务器上安装插件。
 
-> **写入提示**：六个工具中有两个会修改禅道。调用 `finish_task` 或 `resolve_bug` 时，只传 ID 就会提交。首次使用建议在客户端开启写入确认，或先传 `"dryRun": true` 查看将要提交的字段。
+> **写入提示**：七个工具中有两个会修改禅道。调用 `finish_task` 或 `resolve_bug` 时，只传 ID 就会提交。首次使用建议在客户端开启写入确认，或先传 `"dryRun": true` 查看将要提交的字段。
 
 ## 快速接入 · npx 一键启动
 
@@ -15,7 +15,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "https://codeload.github.com/gofunbox/zentao-legacy-mcp/tar.gz/67f90ffc86bbce3de2123adba35c0b1e7249138a"
+        "https://codeload.github.com/gofunbox/zentao-legacy-mcp/tar.gz/v1.0.0"
       ],
       "env": {
         "ZENTAO_URL": "https://example.org/zentao/",
@@ -29,13 +29,13 @@
 
 - 地址填写禅道根目录。使用单点登录时，删除账号和密码两项，改填 `"ZENTAO_SID": "你的会话值"`，保留 `ZENTAO_URL`。优先使用客户端的密钥管理功能，避免共享含凭据的配置。
 - 如果已经运行过下方的 `npm run setup`，可以删除整个 `env` 字段，直接复用本机配置。
-- 首次启动时 npx 会从 GitHub 下载指定提交的源码包，并从 npm 安装依赖，可能需要一些时间。连接后应能看到 6 个工具。可以先让 AI「查询指派给我的前 5 条任务」验证连接。
-- 示例固定到 [67f90ff](https://github.com/gofunbox/zentao-legacy-mcp/commit/67f90ffc86bbce3de2123adba35c0b1e7249138a)。升级时将地址末尾的提交哈希替换为目标版本的完整哈希，然后重启 MCP。
+- 首次启动时 npx 会从 GitHub 下载指定版本的源码包，并从 npm 安装依赖，可能需要一些时间。连接后应能看到 7 个工具。可以先让 AI「查询指派给我的前 5 条任务」验证连接。
+- 示例固定到 [v1.0.0](https://github.com/gofunbox/zentao-legacy-mcp/tree/v1.0.0)。升级时将地址末尾的版本号替换为目标标签，然后重启 MCP。
 
 已配置环境变量或本机凭据时，也可在终端一键启动：
 
 ```sh
-npx -y https://codeload.github.com/gofunbox/zentao-legacy-mcp/tar.gz/67f90ffc86bbce3de2123adba35c0b1e7249138a
+npx -y https://codeload.github.com/gofunbox/zentao-legacy-mcp/tar.gz/v1.0.0
 ```
 
 服务使用标准输入输出，启动后会等待 MCP 消息。使用客户端配置时无需另外运行这条命令。
@@ -93,10 +93,13 @@ npm run verify
 | --- | --- | --- |
 | `get_my_tasks` | `{"page":1,"pageSize":20}` | 指派给我的任务，含项目、模块和工时 |
 | `get_task` | `{"id":101}` | 任务详情、关联需求、验收标准和正文图片 |
+| `get_story` | `{"id":303}` | 产品、分支、计划、需求描述、验收标准、关联任务与截图 |
 | `get_my_bugs` | `{}` | 指派给我的 Bug，含分支和模块 |
 | `get_bug` | `{"id":202}` | Bug 详情、复现步骤和截图 |
 | `finish_task` | `{"id":101,"dryRun":true}` | 预览完成任务及本次工时 |
 | `resolve_bug` | `{"id":202,"dryRun":true}` | 预览解决方案和解决版本 |
+
+任务详情默认读取最新关联需求到 `storyDetail`，可对照任务的 `storyVersion` 和需求的 `version`。读取失败时仍返回任务和 `storyError`。设置 `includeStory: false` 可跳过额外查询和需求图片，任务原始字段保留。
 
 列表按 ID 倒序，page 从 1 开始，pageSize 默认 20，最多 100。返回 `page`、`pageSize`、`total` 和 `items`。名称通过详情补齐，同页复用查询结果。保留禅道原始 ID 和字段类型，调用工具时请传正整数 ID。
 
@@ -129,7 +132,7 @@ npm run verify
 }
 ```
 
-任务扫描 desc、storySpec 和 storyVerify，Bug 扫描 steps。只读取当前禅道安装下的 file-read 和 data/upload 图片，支持 PNG、JPEG、GIF、WebP。按出现顺序去重，不跟随跳转，不请求外站。每次最多尝试 10 张，原始图片合计上限 8 MiB，共用 15 秒下载时间。单张失败会记录 error，正文仍可读取。
+需求扫描 spec 和 verify，任务扫描 desc、storySpec、storyVerify 和关联需求正文，Bug 扫描 steps。只读取当前禅道安装下的 file-read 和 data/upload 图片，支持 PNG、JPEG、GIF、WebP。按出现顺序去重，不跟随跳转，不请求外站。每次最多尝试 10 张，原始图片合计上限 8 MiB，共用 15 秒下载时间。单张失败会记录 error，正文仍可读取。
 
 ## 排查与测试
 

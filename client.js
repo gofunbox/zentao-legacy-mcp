@@ -116,11 +116,15 @@ export class ZenTao {
     const row = data[kind]
     const path = Object.values(data.modulePath || {}).filter(node=>node?.name)
     const moduleName = path.find(node=>String(node.id)===String(row.module))?.name
-      ?? data.bugModule?.name ?? row.moduleName ?? null
+      ?? data.storyModule?.name ?? data.bugModule?.name ?? row.moduleName ?? null
     const modulePath = path.map(node=>node.name)
     const owner = kind === 'task'
       ? {projectName:data.project?.name ?? row.projectName ?? null}
       : {branchName:data.branches?.[row.branch] ?? data.branchName ?? row.branchName ?? null}
+    if (kind==='story') {
+      owner.productName=data.product?.name ?? row.productName ?? null
+      owner.planTitles=typeof row.planTitle==='string' ? [row.planTitle].filter(Boolean) : Object.values(row.planTitle ?? {})
+    }
     return {...row,...owner,moduleName,modulePath,url:this.base+kind+'-view-'+id+'.html'}
   }
 }

@@ -55,15 +55,28 @@ async function download(client,url,remaining,signal) {
   return {bytes,mimeType:mime(bytes)}
 }
 
-export async function detailContent(client,kind,id) {
+export async function detailContent(client,kind,id,includeStory=true) {
   const detail=await client.detail(kind,id)
-  const fields=kind==='task'?['desc','storySpec','storyVerify']:['steps']
+  const fields=kind==='story'?['spec','verify']:kind==='task'?['desc']:['steps']
+  if (kind==='task' && includeStory) {
+    fields.push('storySpec','storyVerify')
+    const storyId=Number(detail.story)
+    if (Number.isSafeInteger(storyId) && storyId>0) {
+      try {
+        detail.storyDetail=await client.detail('story',storyId)
+        fields.push('storyDetail.spec','storyDetail.verify')
+      } catch {
+        detail.storyError='关联需求读取失败，请检查权限或单独调用 get_story'
+      }
+    }
+  }
   const images=[], blocks=[], seen=new Set()
   let remaining=MAX_BYTES, skipped=0
   const signal=AbortSignal.timeout(15000)
   for (const field of fields) {
-    if (typeof detail[field]!=='string') continue
-    for (const src of sources(detail[field])) {
+    const html=field.split('.').reduce((obj,key)=>obj?.[key],detail)
+    if (typeof html!=='string') continue
+    for (const src of sources(html)) {
       const url=URL.canParse(src,client.base) && imageURL(src,client.base)
       if (!url) { skipped++; continue }
       if (seen.has(url.href)) continue
