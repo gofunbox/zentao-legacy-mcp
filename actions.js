@@ -50,7 +50,8 @@ async function execute(client,kind,args) {
   // Never retry a POST: even a timeout may mean the hours were recorded.
   let failure
   try {
-    await client.request(route,new URLSearchParams(fields))
+    // ZenTao uses the request view type when building notification links.
+    await client.request(route,new URLSearchParams(fields),'html')
   } catch(e) { failure=e.message }
   let after
   try {

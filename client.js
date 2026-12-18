@@ -36,8 +36,8 @@ export class ZenTao {
       this.jar.setCookieSync('zentaosid='+sid+'; Path=/',this.base)
     }
   }
-  async request(route, form) {
-    const url = this.base + route + '.json'
+  async request(route, form, view = 'json') {
+    const url = this.base + route + '.' + view
     const headers = {cookie:this.jar.getCookieStringSync(url),referer:this.base+'user-login.html','X-Requested-With':'XMLHttpRequest'}
     let res, raw
     try {
@@ -47,6 +47,8 @@ export class ZenTao {
     for (const cookie of res.headers.getSetCookie()) this.jar.setCookieSync(cookie,url,{ignoreError:true})
     if (res.status===401 || /user-login/.test(res.headers.get('location')||'')) throw new Expired()
     if (!res.ok) throw Error('禅道 HTTP '+res.status)
+    // HTML actions can return a browser script. The caller verifies the record separately.
+    if (view === 'html' && /^\s*</.test(raw) && !/user-login|verifyRand/.test(raw)) return
     return decode(raw)
   }
   async login() {

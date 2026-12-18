@@ -31,13 +31,15 @@ test('MCP stdio + ZenTao 11.7',async t=>{
     }
     if(expired || req.headers.cookie!=='zentaosid=valid') return res.end("<script>self.location='/user-login-abc.json'</script>")
     requests.push(req.url)
-    if (req.url==='/task-finish-70.json' || req.url==='/bug-resolve-80.json') {
+    const suffix=req.method==='GET' ? '.json' : '.html'
+    if (req.url==='/task-finish-70'+suffix || req.url==='/bug-resolve-80'+suffix) {
       if(req.method==='GET') return send({task,bug,assignedTo:'qa',builds:{42:'1.2.0',trunk:'主干'}})
       let body=''
       for await(const chunk of req) body+=chunk
       const fields=Object.fromEntries(new URLSearchParams(body))
       writes.push(fields)
       Object.assign(req.url.startsWith('/task')?task:bug,fields)
+      if(req.url.startsWith('/task')) return res.end('<script>parent.location.href="/task-view-70.html"</script>')
       return res.end('{"result":"success"}')
     }
     switch(req.url){
@@ -102,6 +104,7 @@ test('MCP stdio + ZenTao 11.7',async t=>{
   assert.equal((await call('resolve_bug',{id:80,dryRun:true,resolvedBuild:'trunk'})).buildName,'主干')
   assert.equal(writes.length,0)
   const done=await call('finish_task',{id:70,comment:'完成'})
+  assert.deepEqual(requests.slice(-3),['/task-finish-70.json','/task-finish-70.html','/task-view-70.json'])
   assert.equal(done.verified,true)
   assert.equal(writes[0].currentConsumed,'1')
   assert.equal(writes[0].consumed,'3')
@@ -113,6 +116,7 @@ test('MCP stdio + ZenTao 11.7',async t=>{
   assert.ok((await client.callTool({name:'resolve_bug',arguments:{id:80}})).isError)
   bug.openedBuild='42'
   assert.equal((await call('resolve_bug',{id:80})).verified,true)
+  assert.deepEqual(requests.slice(-3),['/bug-resolve-80.json','/bug-resolve-80.html','/bug-view-80.json'])
   assert.equal(writes[1].resolution,'fixed')
   assert.equal(writes[1].resolvedBuild,'42')
   assert.equal(writes[1].status,'resolved')
