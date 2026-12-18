@@ -1,0 +1,6 @@
+node_modules/
+.env*
+cc-switch.json
+config.json
+.DS_Store
+*.log

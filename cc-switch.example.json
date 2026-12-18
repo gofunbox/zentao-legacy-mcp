@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "zentao-legacy-mcp": {
+      "command": "node",
+      "args": ["/absolute/path/to/zentao-legacy-mcp/server.js"]
+    }
+  }
+}
