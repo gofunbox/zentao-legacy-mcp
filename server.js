@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 import {createActions} from './actions.js'
 import {detailContent} from './images.js'
 import {McpServer} from '@modelcontextprotocol/sdk/server/mcp.js'
