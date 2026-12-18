@@ -4,7 +4,43 @@
 
 > **写入提示**：六个工具中有两个会修改禅道。调用 `finish_task` 或 `resolve_bug` 时，只传 ID 就会提交。首次使用建议在客户端开启写入确认，或先传 `"dryRun": true` 查看将要提交的字段。
 
-## 快速开始
+## 快速接入 · npx 一键启动
+
+准备 Node.js 20.19+（含 npm 和 npx）。在 CC Switch 或其他支持 stdio 的 MCP 客户端中添加以下配置，替换禅道地址、账号和密码，保存后启用。无需克隆仓库、全局安装或运行 Python。
+
+```json
+{
+  "mcpServers": {
+    "zentao-legacy-mcp": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "https://codeload.github.com/gofunbox/zentao-legacy-mcp/tar.gz/67f90ffc86bbce3de2123adba35c0b1e7249138a"
+      ],
+      "env": {
+        "ZENTAO_URL": "https://example.org/zentao/",
+        "ZENTAO_ACCOUNT": "your-account",
+        "ZENTAO_PASSWORD": "your-password"
+      }
+    }
+  }
+}
+```
+
+- 地址填写禅道根目录。使用单点登录时，删除账号和密码两项，改填 `"ZENTAO_SID": "你的会话值"`，保留 `ZENTAO_URL`。优先使用客户端的密钥管理功能，避免共享含凭据的配置。
+- 如果已经运行过下方的 `npm run setup`，可以删除整个 `env` 字段，直接复用本机配置。
+- 首次启动时 npx 会从 GitHub 下载指定提交的源码包，并从 npm 安装依赖，可能需要一些时间。连接后应能看到 6 个工具。可以先让 AI「查询指派给我的前 5 条任务」验证连接。
+- 示例固定到 [67f90ff](https://github.com/gofunbox/zentao-legacy-mcp/commit/67f90ffc86bbce3de2123adba35c0b1e7249138a)。升级时将地址末尾的提交哈希替换为目标版本的完整哈希，然后重启 MCP。
+
+已配置环境变量或本机凭据时，也可在终端一键启动：
+
+```sh
+npx -y https://codeload.github.com/gofunbox/zentao-legacy-mcp/tar.gz/67f90ffc86bbce3de2123adba35c0b1e7249138a
+```
+
+服务使用标准输入输出，启动后会等待 MCP 消息。使用客户端配置时无需另外运行这条命令。
+
+## 从源码安装
 
 需要 Node.js 20.19+ 和 npm。交互式配置还需要 Python 3 和可用的 `python3` 命令。也可以直接使用环境变量。
 
