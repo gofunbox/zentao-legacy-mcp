@@ -15,7 +15,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "https://codeload.github.com/gofunbox/zentao-legacy-mcp/tar.gz/v1.0.0"
+        "https://codeload.github.com/gofunbox/zentao-legacy-mcp/tar.gz/v1.0.1"
       ],
       "env": {
         "ZENTAO_URL": "https://example.org/zentao/",
@@ -30,12 +30,12 @@
 - 地址填写禅道根目录。使用单点登录时，删除账号和密码两项，改填 `"ZENTAO_SID": "你的会话值"`，保留 `ZENTAO_URL`。优先使用客户端的密钥管理功能，避免共享含凭据的配置。
 - 如果已经运行过下方的 `npm run setup`，可以删除整个 `env` 字段，直接复用本机配置。
 - 首次启动时 npx 会从 GitHub 下载指定版本的源码包，并从 npm 安装依赖，可能需要一些时间。连接后应能看到 7 个工具。可以先让 AI「查询指派给我的前 5 条任务」验证连接。
-- 示例固定到 [v1.0.0](https://github.com/gofunbox/zentao-legacy-mcp/tree/v1.0.0)。升级时将地址末尾的版本号替换为目标标签，然后重启 MCP。
+- 示例固定到 [v1.0.1](https://github.com/gofunbox/zentao-legacy-mcp/tree/v1.0.1)。升级时将地址末尾的版本号替换为目标标签，然后重启 MCP。
 
 已配置环境变量或本机凭据时，也可在终端一键启动：
 
 ```sh
-npx -y https://codeload.github.com/gofunbox/zentao-legacy-mcp/tar.gz/v1.0.0
+npx -y https://codeload.github.com/gofunbox/zentao-legacy-mcp/tar.gz/v1.0.1
 ```
 
 服务使用标准输入输出，启动后会等待 MCP 消息。使用客户端配置时无需另外运行这条命令。

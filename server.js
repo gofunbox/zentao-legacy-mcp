@@ -22,7 +22,8 @@ const client = new ZenTao({
   password:config.password ?? env.ZENTAO_PASSWORD,
   sid:config.sid ?? env.ZENTAO_SID
 })
-const server = new McpServer({name:'zentao-legacy-mcp',version:'1.0.0'})
+const {name, version} = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'))
+const server = new McpServer({name, version})
 function register(name,description,inputSchema,run,readOnly=true) {
   server.registerTool(name,{description,inputSchema,annotations:{readOnlyHint:readOnly,destructiveHint:!readOnly}},async args=>{
     try {
